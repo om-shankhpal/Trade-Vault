@@ -37,7 +37,7 @@ export const login = asyncHandler(async (req, res) => {
 export const updatePassword = asyncHandler(async (req, res) => {
   const { currentPassword, newPassword } = req.body;
 
-  await changePassword({
+  const data = await changePassword({
     userId: req.user.id,
     currentPassword,
     newPassword,
@@ -45,5 +45,5 @@ export const updatePassword = asyncHandler(async (req, res) => {
 
   res
     .status(200)
-    .json(new ApiResponse(200, "Password changed successfully"));
+    .json(new ApiResponse(200, "Password changed successfully", data));
 });

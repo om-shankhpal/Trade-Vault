@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Eye, EyeOff, Shield, AlertTriangle, CheckCircle2, AlertCircle } from "lucide-react";
 import { changePassword } from "../services/settings.service";
+import { setToken } from "../utils/token";
 
 function Settings() {
   const [form, setForm] = useState({
@@ -53,10 +54,14 @@ function Settings() {
       setSuccessMessage("");
       setErrorMessage("");
 
-      await changePassword({
+      const data = await changePassword({
         currentPassword: form.currentPassword,
         newPassword: form.newPassword,
       });
+
+      if (data?.token) {
+        setToken(data.token);
+      }
 
       setSuccessMessage("Password changed successfully.");
       setForm({

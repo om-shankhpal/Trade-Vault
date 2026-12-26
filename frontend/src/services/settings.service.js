@@ -6,5 +6,5 @@ export const changePassword = async (passwords) => {
     passwords
   );
 
-  return response.data;
+  return response.data.data;
 };

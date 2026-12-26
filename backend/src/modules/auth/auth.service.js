@@ -1,7 +1,7 @@
 import bcrypt from "bcrypt";
 import User from "./user.model.js";
 import ApiError from "../../utils/ApiError.js";
-import { generateToken } from "../../utils/jwt.js";
+import { generateToken, getTokenVersion } from "../../utils/jwt.js";
 
 export const registerUser = async ({ fullName, email, password }) => {
   const existingUser = await User.findOne({ email });
@@ -21,7 +21,7 @@ export const registerUser = async ({ fullName, email, password }) => {
     password: hashedPassword,
   });
 
-  const token = generateToken(user.id);
+  const token = generateToken(user.id, getTokenVersion(user));
 
   return {
     token,
@@ -47,7 +47,7 @@ export const loginUser = async ({ email, password }) => {
     throw new ApiError(401, "Invalid email or password");
   }
 
-  const token = generateToken(user.id);
+  const token = generateToken(user.id, getTokenVersion(user));
 
   return {
     token,
@@ -96,6 +96,11 @@ export const changePassword = async ({
     newPassword,
     Number(process.env.BCRYPT_SALT_ROUNDS),
   );
+  user.tokenVersion = getTokenVersion(user) + 1;
 
   await user.save();
+
+  return {
+    token: generateToken(user.id, user.tokenVersion),
+  };
 };
